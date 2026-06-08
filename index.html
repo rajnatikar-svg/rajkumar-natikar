@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rajkumar Natikar — Power BI Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --accent: #4f7fff;
+    --accent2: #7c3aed;
+    --accent3: #06d6a0;
+    --text: #f0f0f5;
+    --muted: #8888aa;
+    --card-bg: #13131e;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(79,127,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%);
+    top: 20%; right: 10%;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 900px; }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(79,127,255,0.3);
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  h1 .line2 { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    border: none; cursor: pointer;
+  }
+  .btn-primary:hover { background: #6b8fff; transform: translateY(-2px); }
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: transparent;
+    cursor: pointer;
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.3); background: var(--surface2); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; position: relative; }
+  .section-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--muted); max-width: 520px; margin-bottom: 3.5rem; font-size: 1rem; }
+
+  /* SKILLS */
+  #skills { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .skill-card {
+    background: var(--card-bg);
+    padding: 1.8rem;
+    transition: background 0.2s;
+  }
+  .skill-card:hover { background: var(--surface2); }
+  .skill-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+  .skill-card h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.75rem; }
+  .tag {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    gap: 1.5rem;
+  }
+  .project-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .project-card:hover { border-color: rgba(79,127,255,0.3); transform: translateY(-4px); }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .project-domain {
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .domain-bfsi { background: rgba(79,127,255,0.12); color: #7fa8ff; border: 1px solid rgba(79,127,255,0.2); }
+  .domain-health { background: rgba(6,214,160,0.12); color: #06d6a0; border: 1px solid rgba(6,214,160,0.2); }
+
+  .project-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.01em;
+  }
+  .project-client { font-size: 0.82rem; color: var(--accent); margin-bottom: 1rem; font-weight: 500; }
+  .project-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+
+  .project-highlights { list-style: none; margin-bottom: 1.5rem; }
+  .project-highlights li {
+    font-size: 0.83rem;
+    color: var(--muted);
+    padding: 5px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+  .project-highlights li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent3);
+    font-size: 0.75rem;
+  }
+
+  .project-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-pill {
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background: rgba(79,127,255,0.08);
+    color: #7fa8ff;
+    border: 1px solid rgba(79,127,255,0.15);
+  }
+
+  /* EXPERIENCE TIMELINE */
+  #experience { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  .timeline-item { position: relative; padding-bottom: 3rem; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute;
+    left: -2.4rem; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px rgba(79,127,255,0.2);
+  }
+  .timeline-meta { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .timeline-period { font-size: 0.78rem; color: var(--muted); }
+  .timeline-badge {
+    font-size: 0.7rem;
+    padding: 2px 10px;
+    border-radius: 100px;
+    background: rgba(79,127,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(79,127,255,0.2);
+  }
+  .timeline-item h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 2px; }
+  .timeline-company { font-size: 0.85rem; color: var(--accent3); margin-bottom: 0.75rem; }
+  .timeline-desc { font-size: 0.85rem; color: var(--muted); max-width: 600px; line-height: 1.7; }
+
+  /* CONTACT */
+  #contact { text-align: center; }
+  .contact-card {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(79,127,255,0.08), transparent 60%);
+    pointer-events: none;
+  }
+  .contact-email {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    display: block;
+    margin: 1.5rem 0;
+  }
+  .contact-links { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 4rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section, .hero { padding: 4rem 1.5rem; }
+    .hero { padding-top: 6rem; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">RN<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Available for immediate joining</div>
+    <h1>
+      Rajkumar<br>
+      <span class="line2">Natikar</span>
+    </h1>
+    <p class="hero-sub">Power BI Developer & Data Analyst with 8+ years building enterprise BI solutions across BFSI and Healthcare domains.</p>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">8+</div>
+        <div class="stat-label">Years Experience</div>
+      </div>
+      <div>
+        <div class="stat-num">20+</div>
+        <div class="stat-label">Dashboards Built</div>
+      </div>
+      <div>
+        <div class="stat-num">4</div>
+        <div class="stat-label">Global Clients</div>
+      </div>
+      <div>
+        <div class="stat-num">2</div>
+        <div class="stat-label">Domains</div>
+      </div>
+    </div>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn-primary">View Projects →</a>
+      <a href="mailto:raj.natik@gmail.com" class="btn-outline">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Core Expertise</div>
+  <h2>Technical Skills</h2>
+  <p class="section-desc">Hands-on expertise across the full Power BI development stack and enterprise data tooling.</p>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(79,127,255,0.12);">📊</div>
+      <h3>Power BI</h3>
+      <div class="skill-tags">
+        <span class="tag">Desktop</span>
+        <span class="tag">Service</span>
+        <span class="tag">Power Query</span>
+        <span class="tag">M Language</span>
+        <span class="tag">Composite Models</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(124,58,237,0.12);">⚡</div>
+      <h3>DAX</h3>
+      <div class="skill-tags">
+        <span class="tag">CALCULATE</span>
+        <span class="tag">RANKX</span>
+        <span class="tag">Time Intelligence</span>
+        <span class="tag">FILTER</span>
+        <span class="tag">Iterator Functions</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(6,214,160,0.12);">🗄️</div>
+      <h3>SQL</h3>
+      <div class="skill-tags">
+        <span class="tag">CTEs</span>
+        <span class="tag">Window Functions</span>
+        <span class="tag">Stored Procedures</span>
+        <span class="tag">Query Optimization</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(79,127,255,0.12);">🏗️</div>
+      <h3>Data Modelling</h3>
+      <div class="skill-tags">
+        <span class="tag">Star Schema</span>
+        <span class="tag">Snowflake</span>
+        <span class="tag">RLS</span>
+        <span class="tag">DirectQuery</span>
+        <span class="tag">Import Mode</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(239,154,39,0.12);">☁️</div>
+      <h3>Azure & Data</h3>
+      <div class="skill-tags">
+        <span class="tag">Azure SQL</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Excel</span>
+        <span class="tag">SharePoint</span>
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon" style="background:rgba(6,214,160,0.12);">🌐</div>
+      <h3>Domains</h3>
+      <div class="skill-tags">
+        <span class="tag">BFSI</span>
+        <span class="tag">Healthcare</span>
+        <span class="tag">Insurance</span>
+        <span class="tag">Publishing</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">Selected Work</div>
+  <h2>Projects</h2>
+  <p class="section-desc">Enterprise BI solutions delivered for global clients across BFSI and Healthcare domains.</p>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-header">
+        <span class="project-num">01</span>
+        <span class="project-domain domain-bfsi">BFSI</span>
+      </div>
+      <h3>Sales & Revenue Performance Dashboard</h3>
+      <div class="project-client">HSBC — via Synechron Technologies</div>
+      <p class="project-desc">Enterprise-level sales and revenue tracking dashboard enabling real-time performance visibility across regions with role-based access control.</p>
+      <ul class="project-highlights">
+        <li>Built YTD/MTD KPI tracking using Time Intelligence DAX functions</li>
+        <li>Implemented Row Level Security (RLS) for region-wise data access</li>
+        <li>Connected SQL Server and Excel sources via Power Query transformations</li>
+        <li>Deployed to Power BI Service with scheduled refresh</li>
+      </ul>
+      <div class="project-tech">
+        <span class="tech-pill">Power BI</span>
+        <span class="tech-pill">DAX</span>
+        <span class="tech-pill">RLS</span>
+        <span class="tech-pill">SQL Server</span>
+        <span class="tech-pill">Power Query</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <span class="project-num">02</span>
+        <span class="project-domain domain-bfsi">BFSI</span>
+      </div>
+      <h3>Operations & MIS Reporting Suite</h3>
+      <div class="project-client">Transamerica — via Synechron Technologies</div>
+      <p class="project-desc">Automated MIS reporting suite replacing manual Excel-based processes, delivering real-time operational visibility across accuracy, productivity, and TAT metrics.</p>
+      <ul class="project-highlights">
+        <li>Built 10+ operational reports eliminating 40–50% manual effort</li>
+        <li>Automated data transformation from multiple Excel/CSV sources</li>
+        <li>Used Composite Models and Incremental Refresh for large datasets</li>
+        <li>Created KPI dashboards for daily, weekly, and monthly reviews</li>
+      </ul>
+      <div class="project-tech">
+        <span class="tech-pill">Power BI</span>
+        <span class="tech-pill">Power Query</span>
+        <span class="tech-pill">M Language</span>
+        <span class="tech-pill">Composite Models</span>
+        <span class="tech-pill">Incremental Refresh</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <span class="project-num">03</span>
+        <span class="project-domain domain-health">Healthcare</span>
+      </div>
+      <h3>Healthcare Analytics Dashboard</h3>
+      <div class="project-client">Medibank — via Synechron Technologies</div>
+      <p class="project-desc">Healthcare performance analytics platform providing real-time operational insights connected directly to Azure SQL for live data access.</p>
+      <ul class="project-highlights">
+        <li>Built star schema data model with fact and dimension tables</li>
+        <li>Implemented DirectQuery for real-time Azure SQL data access</li>
+        <li>Created drill-through, bookmarks, and tooltip pages for UX</li>
+        <li>Optimized report performance via VertiPaq query tuning</li>
+      </ul>
+      <div class="project-tech">
+        <span class="tech-pill">Power BI</span>
+        <span class="tech-pill">DirectQuery</span>
+        <span class="tech-pill">Azure SQL</span>
+        <span class="tech-pill">Star Schema</span>
+        <span class="tech-pill">DAX</span>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-header">
+        <span class="project-num">04</span>
+        <span class="project-domain domain-bfsi">BFSI</span>
+      </div>
+      <h3>Sales Intelligence Reports</h3>
+      <div class="project-client">FAB (First Abu Dhabi Bank) — via Synechron Technologies</div>
+      <p class="project-desc">Sales intelligence and revenue tracking solution integrating multiple data sources to deliver variance analysis, trend tracking, and forecasting capabilities.</p>
+      <ul class="project-highlights">
+        <li>Integrated SQL Server and SharePoint via Power Query</li>
+        <li>Built advanced DAX for variance analysis and trend forecasting</li>
+        <li>Managed workspace and report deployment on Power BI Service</li>
+        <li>Designed executive-level summary dashboards for leadership</li>
+      </ul>
+      <div class="project-tech">
+        <span class="tech-pill">Power BI</span>
+        <span class="tech-pill">DAX</span>
+        <span class="tech-pill">SQL Server</span>
+        <span class="tech-pill">SharePoint</span>
+        <span class="tech-pill">Power BI Service</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Career History</div>
+  <h2>Experience</h2>
+  <p class="section-desc">8+ years across enterprise clients in BFSI, Healthcare, Publishing, and Insurance domains.</p>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">
+        <span class="timeline-period">Apr 2022 — Mar 2026</span>
+        <span class="timeline-badge">4 Years</span>
+      </div>
+      <h3>Power BI Developer</h3>
+      <div class="timeline-company">Synechron Technologies · Pune</div>
+      <p class="timeline-desc">Built 20+ Power BI dashboards for global BFSI and Healthcare clients including HSBC, Transamerica, Medibank, and FAB. Core focus on DAX, RLS, DirectQuery, and star schema data modelling.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">
+        <span class="timeline-period">Sep 2019 — Apr 2022</span>
+        <span class="timeline-badge">2 Yrs 8 Months</span>
+      </div>
+      <h3>MIS Analyst / Data Analyst</h3>
+      <div class="timeline-company">Springer Nature · Pune</div>
+      <p class="timeline-desc">Designed Power BI reports and automated MIS reporting for editorial and publishing operations. Built dashboards for performance tracking across global publishing teams.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">
+        <span class="timeline-period">Dec 2017 — Sep 2019</span>
+        <span class="timeline-badge">1 Yr 10 Months</span>
+      </div>
+      <h3>MIS Analyst</h3>
+      <div class="timeline-company">EXL Service · Pune</div>
+      <p class="timeline-desc">Created and maintained daily, weekly, and monthly MIS reports for BFSI operations. Performed data extraction and transformation to ensure reporting accuracy.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">
+        <span class="timeline-period">Jun 2012 — Aug 2017</span>
+        <span class="timeline-badge">5 Yrs 3 Months</span>
+      </div>
+      <h3>Senior Executive — General Insurance</h3>
+      <div class="timeline-company">Capita India · Pune</div>
+      <p class="timeline-desc">Handled general insurance operations and prepared MIS reports for process performance tracking. Supported management with data summaries and operational reporting in Excel.</p>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-meta">
+        <span class="timeline-period">Jan 2010 — Jun 2012</span>
+        <span class="timeline-badge">2 Yrs 6 Months</span>
+      </div>
+      <h3>Senior Associate</h3>
+      <div class="timeline-company">Zensar Technologies · Pune</div>
+      <p class="timeline-desc">Handled MIS reporting in Excel for Order Management and RPO domains. Prepared operational metrics reports to support team leads and process managers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Let's Connect</div>
+  <h2>Get In Touch</h2>
+  <p class="section-desc" style="margin: 0 auto 3rem;">Open to Power BI Developer, Data Analyst, and BI Developer roles — onsite, hybrid, or remote. Immediate joiner.</p>
+  <div class="contact-card">
+    <p style="color:var(--muted); font-size:0.9rem;">Based in Pune, Maharashtra · Available Immediately</p>
+    <a href="mailto:raj.natik@gmail.com" class="contact-email">raj.natik@gmail.com</a>
+    <p style="color:var(--muted); font-size:0.9rem; margin-bottom:1.5rem;">📞 9850409763</p>
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/rajkumar-natikar" target="_blank" class="btn-primary">LinkedIn Profile →</a>
+      <a href="mailto:raj.natik@gmail.com" class="btn-outline">Send Email</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Rajkumar Natikar</span>
+  <span>Power BI Developer · Data Analyst · Pune, India</span>
+</footer>
+
+</body>
+</html>
